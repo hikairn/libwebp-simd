@@ -10,15 +10,22 @@
 
 ---
 
-- **The exact pixels**, for pictures that hold data. Browsers may change colors to suit the screen, or to protect privacy.
-- **In workers too**, one call for each picture, without a canvas.
-- **SIMD**, from the SSE code of libwebp.
-- **Only what decodes**: still pictures, with or without loss, with or without transparency. It does not read animations and does not write WebP.
+It gives the exact pixels of a picture, which matters when they hold data, because browsers may change colors to suit the screen or to protect privacy. It needs no canvas, so it also runs in workers. Its SIMD comes from the SSE code of libwebp.
+
+It reads still pictures, with or without loss and transparency. It does not read animations and does not write WebP.
 
 ## Use it
 
+npm only installs packages from the address of a release when the project allows it, so add this line to its `.npmrc`:
+
+```ini
+allow-remote=root
+```
+
+Then install the [version](https://github.com/hikairn/libwebp-simd/releases) that you want:
+
 ```sh
-npm install https://github.com/hikairn/libwebp-simd/releases/latest/download/libwebp-simd.tgz
+npm install https://github.com/hikairn/libwebp-simd/releases/download/v1.0.0/libwebp-simd.tgz
 ```
 
 ```ts
@@ -40,7 +47,7 @@ It also takes the bytes, as in Node, or a `WebAssembly.Module`, to compile once 
 
 ## Work on it
 
-Docker compiles the decoder, with the version of Emscripten that `Dockerfile` names.
+You need Docker, which compiles the decoder with the version of Emscripten in `Dockerfile`.
 
 ```sh
 npm install
