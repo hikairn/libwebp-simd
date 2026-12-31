@@ -1,0 +1,28 @@
+name: Publish
+
+# A tag such as v1.0.1 makes a release with the package, once all the checks are passed.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: test "v$(jq --raw-output .version package.json)" = "$GITHUB_REF_NAME"
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+      # The name of the file stays the same, so that the address of the latest one does too.
+      - run: gh release create "$GITHUB_REF_NAME" libwebp-simd.tgz --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

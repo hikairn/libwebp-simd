@@ -1,0 +1,42 @@
+name: Check
+
+# Lint, types, the decoder and its tests, on what goes to main, on what is proposed, and before each release.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run compile
+      - run: npm test
+      # The package as others get it. A release takes this very one.
+      - run: |
+          npm pack
+          mv libwebp-simd-*.tgz libwebp-simd.tgz
+          mkdir "$RUNNER_TEMP/other"
+          cp test/package.mjs test/pictures/lossy.webp "$RUNNER_TEMP/other"
+          cd "$RUNNER_TEMP/other"
+          npm install "$GITHUB_WORKSPACE/libwebp-simd.tgz"
+          node package.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: libwebp-simd.tgz
+          if-no-files-found: error

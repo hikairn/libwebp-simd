@@ -1,0 +1,53 @@
+name: Update
+
+# Looks each week for a new version of libwebp. When there is one, compiles it, tests it, and proposes it.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+concurrency: update
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+env:
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # GitHub stops what is scheduled after two months without a change. This starts the count again.
+      - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
+      - id: look
+        run: |
+          source libwebp.env
+          latest=$(gh api --paginate repos/webmproject/libwebp/tags --jq '.[].name | select(test("^v[0-9]+([.][0-9]+)+$"))' | sort --version-sort | tail -1)
+          latest=${latest#v}
+          echo "Here: $VERSION. Latest: $latest."
+          [ "$(printf '%s\n' "$VERSION" "$latest" | sort --version-sort | tail -1)" = "$VERSION" ] && exit
+          git ls-remote --exit-code origin "refs/heads/libwebp-$latest" && exit
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+      - if: steps.look.outputs.latest
+        uses: ./.github/actions/setup
+      - if: steps.look.outputs.latest
+        run: |
+          sum=$(curl --fail --silent --show-error --location --retry 3 "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LATEST.tar.gz" | sha256sum | cut --delimiter=" " --fields=1)
+          sed --in-place "s/^VERSION=.*/VERSION=$LATEST/; s/^SUM=.*/SUM=$sum/" libwebp.env
+          npm run compile
+          npm test
+        env:
+          LATEST: ${{ steps.look.outputs.latest }}
+      - if: steps.look.outputs.latest
+        run: |
+          git switch --create "libwebp-$LATEST"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --all --message "Take libwebp $LATEST"
+          git push origin "libwebp-$LATEST"
+          gh pr create --title "Take libwebp $LATEST" --body "It compiles and passes the tests. What changed: https://github.com/webmproject/libwebp/releases/tag/v$LATEST"
+        env:
+          LATEST: ${{ steps.look.outputs.latest }}
