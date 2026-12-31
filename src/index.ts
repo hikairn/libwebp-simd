@@ -1,7 +1,9 @@
 export interface Picture {
   width: number;
   height: number;
-  /** Red, green, blue and opacity of each pixel, row by row. Ready for `new ImageData(data, width)`. */
+  /**
+   * Red, green, blue and opacity of each pixel, row by row. Ready for `new ImageData(data, width)`.
+   */
   data: Uint8ClampedArray<ArrayBuffer>;
 }
 
@@ -18,17 +20,26 @@ interface Exports extends WebAssembly.Exports {
 /** What the compiled code asks of its host: nothing of use here. */
 const HOST = { env: { emscripten_notify_memory_growth() {} } };
 
-/** Where the compiled code is: its address, its bytes, or the module itself, which can be sent to workers. */
+/**
+ * Where the compiled code is: its address, its bytes, or the module itself, which can be sent to
+ * workers.
+ */
 export type Source = string | URL | BufferSource | WebAssembly.Module;
 
 async function start(source: Source): Promise<Exports> {
-  if (source instanceof WebAssembly.Module) return (await WebAssembly.instantiate(source, HOST)).exports as Exports;
-  const { instance } = typeof source === "string" || source instanceof URL ? await WebAssembly.instantiateStreaming(fetch(source), HOST) : await WebAssembly.instantiate(source, HOST);
+  if (source instanceof WebAssembly.Module)
+    return (await WebAssembly.instantiate(source, HOST)).exports as Exports;
+  const { instance } =
+    typeof source === "string" || source instanceof URL
+      ? await WebAssembly.instantiateStreaming(fetch(source), HOST)
+      : await WebAssembly.instantiate(source, HOST);
   return instance.exports as Exports;
 }
 
 /** Loads the decoder. Gives what reads a WebP picture, which fails on anything else. */
-export async function load(source: Source = new URL("./decoder.wasm", import.meta.url)): Promise<(file: Uint8Array) => Picture> {
+export async function load(
+  source: Source = new URL("./decoder.wasm", import.meta.url),
+): Promise<(file: Uint8Array) => Picture> {
   const code = await start(source);
   code._initialize();
 
@@ -43,11 +54,13 @@ export async function load(source: Source = new URL("./decoder.wasm", import.met
     try {
       const [from, sizes] = [hold(file.length || 1), hold(8)];
       new Uint8Array(code.memory.buffer).set(file, from);
-      if (!code.WebPGetInfo(from, file.length, sizes, sizes + 4)) throw new TypeError("This is not a WebP picture.");
+      if (!code.WebPGetInfo(from, file.length, sizes, sizes + 4))
+        throw new TypeError("This is not a WebP picture.");
       const [width, height] = new Int32Array(code.memory.buffer, sizes, 2);
       const bytes = 4 * width * height;
       const to = hold(bytes);
-      if (!code.WebPDecodeRGBAInto(from, file.length, to, bytes, 4 * width)) throw new TypeError("This WebP picture is damaged, or it is animated.");
+      if (!code.WebPDecodeRGBAInto(from, file.length, to, bytes, 4 * width))
+        throw new TypeError("This WebP picture is damaged, or it is animated.");
       return { width, height, data: new Uint8ClampedArray(code.memory.buffer, to, bytes).slice() };
     } finally {
       for (const at of held) code.free(at);

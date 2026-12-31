@@ -10,16 +10,30 @@ const open = (name: string) => readFile(new URL(`pictures/${name}.webp`, import.
 const sumOf = (bytes: Uint8ClampedArray) => createHash("sha256").update(bytes).digest("hex");
 const PICTURES = Object.entries(sums);
 
-/** The sums are those of the pixels that libwebp 1.6.0 gives outside of WebAssembly, through ImageMagick. */
-test.each(PICTURES)("%s: the same pixels as with the libwebp of a computer", async (name, { width, height, sum }) => {
-  const picture = decode(await open(name));
-  expect([picture.width, picture.height, picture.data.length]).toEqual([width, height, 4 * width * height]);
-  expect(sumOf(picture.data)).toBe(sum);
-});
+/**
+ * The sums are those of the pixels that libwebp 1.6.0 gives outside of WebAssembly, through
+ * ImageMagick.
+ */
+test.each(PICTURES)(
+  "%s: the same pixels as with the libwebp of a computer",
+  async (name, { width, height, sum }) => {
+    const picture = decode(await open(name));
+    expect([picture.width, picture.height, picture.data.length]).toEqual([
+      width,
+      height,
+      4 * width * height,
+    ]);
+    expect(sumOf(picture.data)).toBe(sum);
+  },
+);
 
 test("the decoder uses SIMD", () => {
   // Opcode v128.load: 0xfd 0x00, then how it is aligned (16 bytes at most) and from where.
-  const loads = decoder.reduce((count, byte, i) => count + Number(byte === 0xfd && decoder[i + 1] === 0 && decoder[i + 2] <= 4), 0);
+  const loads = decoder.reduce(
+    (count, byte, i) =>
+      count + Number(byte === 0xfd && decoder[i + 1] === 0 && decoder[i + 2] <= 4),
+    0,
+  );
   expect(loads).toBeGreaterThan(100);
 });
 

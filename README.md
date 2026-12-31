@@ -10,13 +10,17 @@
 
 ---
 
-It gives the exact pixels of a picture, which matters when they hold data, because browsers may change colors to suit the screen or to protect privacy. It needs no canvas, so it also runs in workers. Its SIMD comes from the SSE code of libwebp.
+It gives the exact pixels of a picture, which matters when they hold data, because browsers may
+change colors to suit the screen or to protect privacy. It needs no canvas, so it also runs in
+workers. Its SIMD comes from the SSE code of libwebp.
 
-It reads still pictures, with or without loss and transparency. It does not read animations and does not write WebP.
+It reads still pictures, with or without loss and transparency. It does not read animations and does
+not write WebP.
 
 ## Use it
 
-npm only installs packages from the address of a release when the project allows it, so add this line to its `.npmrc`:
+npm only installs packages from the address of a release when the project allows it, so add this
+line to its `.npmrc`:
 
 ```ini
 allow-remote=root
@@ -25,7 +29,7 @@ allow-remote=root
 Then install the [version](https://github.com/hikairn/libwebp-simd/releases) that you want:
 
 ```sh
-npm install https://github.com/hikairn/libwebp-simd/releases/download/v1.0.0/libwebp-simd.tgz
+npm install https://github.com/hikairn/libwebp-simd/releases/download/v1.6.0/libwebp-simd.tgz
 ```
 
 ```ts
@@ -35,7 +39,8 @@ const decode = await load();
 const { width, height, data } = decode(new Uint8Array(await file.arrayBuffer()));
 ```
 
-`load` finds the compiled code beside its own file. When a bundler moves it, give its address, as with Vite:
+`load` finds the compiled code beside its own file. When a bundler moves it, give its address, as
+with Vite:
 
 ```ts
 import url from "libwebp-simd/decoder.wasm?url";
@@ -55,10 +60,15 @@ npm run compile
 npm test
 ```
 
-Each week, a new version of libwebp or of Emscripten is compiled, tested and proposed as a pull request.
+The package has the version of libwebp that it holds. When something else changes here, a number
+follows, as in `1.6.0-1`.
 
-To publish, change the version in `package.json`, then push a tag such as `v1.0.1`.
+Each week, a bot looks for a new version of libwebp, compiles it, tests it, and opens a pull
+request. Dependabot does the same for Emscripten and the other tools.
+
+To publish, push a tag with the version of `package.json`, such as `v1.6.0`.
 
 ## License
 
-[BSD 3-Clause](LICENSE), as libwebp itself, with its [grant of patents](PATENTS). Keep the license with your copies.
+[BSD 3-Clause](LICENSE), as libwebp itself, with its [grant of patents](PATENTS). Keep the license
+with your copies.

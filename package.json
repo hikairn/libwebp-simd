@@ -1,15 +1,15 @@
 {
   "name": "libwebp-simd",
-  "version": "1.0.0",
+  "version": "1.6.0",
   "description": "The WebP decoder of Google, compiled to WebAssembly with SIMD.",
   "license": "BSD-3-Clause",
   "repository": "github:hikairn/libwebp-simd",
-  "type": "module",
-  "sideEffects": false,
   "files": [
     "dist",
     "PATENTS"
   ],
+  "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": "./dist/index.js",
     "./decoder.wasm": "./dist/decoder.wasm"
@@ -18,17 +18,19 @@
     "compile": "mkdir -p dist && docker run --rm --volume \"$PWD:/src\" \"$(docker build --quiet - < Dockerfile)\" ./compile.sh",
     "build": "tsc -p tsconfig.build.json",
     "check": "tsc --noEmit",
-    "lint": "oxlint",
+    "lint": "oxlint && oxfmt --check",
+    "format": "oxfmt",
     "test": "vitest run",
     "prepack": "npm run build"
   },
-  "engines": {
-    "node": ">=24"
-  },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "oxfmt": "^0.85.0",
     "oxlint": "^1.100.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

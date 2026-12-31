@@ -1,6 +1,7 @@
 name: Check
 
-# Lint, types, the decoder and its tests, on what goes to main, on what is proposed, and before each release.
+# Lint, types, the decoder and its tests, on what goes to main, on what is proposed, and before each
+# release.
 on:
   push:
     branches: [main]

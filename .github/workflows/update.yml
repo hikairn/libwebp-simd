@@ -1,6 +1,7 @@
 name: Update
 
-# Looks each week for a new version of libwebp. When there is one, compiles it, tests it, and proposes it.
+# Looks each week for a new version of libwebp. When there is one, compiles it, tests it and
+# proposes it.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -22,32 +23,46 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
-      # GitHub stops what is scheduled after two months without a change. This starts the count again.
+      # GitHub stops what is scheduled after two months without a change. This starts the count
+      # again.
       - run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/enable"
       - id: look
         run: |
-          source libwebp.env
-          latest=$(gh api --paginate repos/webmproject/libwebp/tags --jq '.[].name | select(test("^v[0-9]+([.][0-9]+)+$"))' | sort --version-sort | tail -1)
-          latest=${latest#v}
-          echo "Here: $VERSION. Latest: $latest."
-          [ "$(printf '%s\n' "$VERSION" "$latest" | sort --version-sort | tail -1)" = "$VERSION" ] && exit
+          here=$(jq --raw-output '.version | split("-")[0]' package.json)
+          latest=$(
+            gh api --paginate repos/webmproject/libwebp/tags --jq '.[].name' |
+              sed --quiet --regexp-extended 's/^v([0-9.]+)$/\1/p' | sort --version-sort | tail -1
+          )
+          echo "Here: $here. Latest: $latest."
+          newest=$(printf '%s\n' "$here" "$latest" | sort --version-sort | tail -1)
+          [ "$newest" = "$here" ] && exit
           git ls-remote --exit-code origin "refs/heads/libwebp-$latest" && exit
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
       - if: steps.look.outputs.latest
         uses: ./.github/actions/setup
       - if: steps.look.outputs.latest
         run: |
-          sum=$(curl --fail --silent --show-error --location --retry 3 "https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$LATEST.tar.gz" | sha256sum | cut --delimiter=" " --fields=1)
-          sed --in-place "s/^VERSION=.*/VERSION=$LATEST/; s/^SUM=.*/SUM=$sum/" libwebp.env
+          npm version "$LATEST" --no-git-tag-version
+          site=https://storage.googleapis.com/downloads.webmproject.org/releases/webp
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/libwebp.tar.gz" "$site/libwebp-$LATEST.tar.gz"
+          (cd "$RUNNER_TEMP" && sha256sum libwebp.tar.gz) > libwebp.sha256
           npm run compile
           npm test
         env:
           LATEST: ${{ steps.look.outputs.latest }}
       - if: steps.look.outputs.latest
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --create "libwebp-$LATEST"
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit --all --message "Take libwebp $LATEST"
+          git commit --all --message "Take libwebp $LATEST"
           git push origin "libwebp-$LATEST"
-          gh pr create --title "Take libwebp $LATEST" --body "It compiles and passes the tests. What changed: https://github.com/webmproject/libwebp/releases/tag/v$LATEST"
+          gh pr create --title "Take libwebp $LATEST" --body-file - <<END
+          It compiles and passes the tests.
+          Once it is merged, push the tag \`v$LATEST\` to publish it.
+
+          [What changed in libwebp](https://github.com/webmproject/libwebp/releases/tag/v$LATEST)
+          END
         env:
           LATEST: ${{ steps.look.outputs.latest }}
