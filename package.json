@@ -15,7 +15,7 @@
     "./decoder.wasm": "./dist/decoder.wasm"
   },
   "scripts": {
-    "compile": "docker run --rm --volume \"$PWD:/src\" \"$(docker build --quiet - < Dockerfile)\" ./compile.sh",
+    "compile": "mkdir -p dist && docker run --rm --volume \"$PWD:/src\" \"$(docker build --quiet - < Dockerfile)\" ./compile.sh",
     "build": "tsc -p tsconfig.build.json",
     "check": "tsc --noEmit",
     "lint": "oxlint",
