@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="https://github.com/hikairn/libwebp-simd/actions/workflows/check.yml"><img src="https://img.shields.io/github/actions/workflow/status/hikairn/libwebp-simd/check.yml?label=Check&logo=githubactions&logoColor=white" alt="Check status"></a>
-  <a href="https://github.com/hikairn/libwebp-simd/releases/latest"><img src="https://img.shields.io/github/v/release/hikairn/libwebp-simd?label=Release&logo=github&logoColor=white" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD_3--Clause-blue" alt="License: BSD 3-Clause"></a>
+  <a href="https://github.com/hikairn/libwebp-simd/releases/latest"><img src="https://img.shields.io/github/v/release/hikairn/libwebp-simd?label=Release&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyLjU4NiAyLjU4NkEyIDIgMCAwIDAgMTEuMTcyIDJINGEyIDIgMCAwIDAtMiAydjcuMTcyYTIgMiAwIDAgMCAuNTg2IDEuNDE0bDguNzA0IDguNzA0YTIuNDI2IDIuNDI2IDAgMCAwIDMuNDIgMGw2LjU4LTYuNThhMi40MjYgMi40MjYgMCAwIDAgMC0zLjQyeiI%2BPC9wYXRoPjxjaXJjbGUgY3g9IjcuNSIgY3k9IjcuNSIgcj0iLjUiIGZpbGw9IndoaXRlIj48L2NpcmNsZT48L3N2Zz4%3D" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-BSD_3--Clause-blue?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI%2BPHBhdGggZD0iTTEyIDN2MTgiPjwvcGF0aD48cGF0aCBkPSJtMTkgOCAzIDhhNSA1IDAgMCAxLTYgMHpWNyI%2BPC9wYXRoPjxwYXRoIGQ9Ik0zIDdoMWExNyAxNyAwIDAgMCA4LTIgMTcgMTcgMCAwIDAgOCAyaDEiPjwvcGF0aD48cGF0aCBkPSJtNSA4IDMgOGE1IDUgMCAwIDEtNiAwelY3Ij48L3BhdGg%2BPHBhdGggZD0iTTcgMjFoMTAiPjwvcGF0aD48L3N2Zz4%3D" alt="License: BSD 3-Clause"></a>
 </p>
 
 ---
